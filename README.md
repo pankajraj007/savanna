@@ -1,25 +1,43 @@
 # Savanna
 
-A local-first Qwen-powered browser research agent built with FastAPI, LangGraph, Qwen3-VL-8B-Instruct through LM Studio, and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
+A local-first Qwen-powered browser research agent built with FastAPI, LangGraph, Qwen3-VL, a local OpenAI-compatible model server (LM Studio or Ollama), and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
 
 ## Requirements
 
 - Python 3.11 or newer
 - [uv](https://docs.astral.sh/uv/)
-- LM Studio with your Qwen3-VL-8B-Instruct model loaded and its local server enabled
+- Either LM Studio with Qwen3-VL loaded and its local server enabled, or Ollama with Qwen3-VL pulled locally
 - Playwright's Chromium browser
 
 ## Setup
 
 From the project root:
 
-1. In LM Studio, load your downloaded Qwen3-VL-8B-Instruct model and start the local server (the default API address is `http://localhost:1234/v1`).
-2. Copy `.env.example` to `.env`. Set `LM_STUDIO_MODEL` to the model identifier displayed by your LM Studio server if it differs from the default.
+1. Choose and start **one** local model server using the instructions below. Keep the server running while using Savanna.
+2. Copy the matching environment example to `.env`:
+   - LM Studio: `cp .env.example .env`
+   - Ollama: `cp .env.ollama.example .env`
 3. Install project dependencies: `uv sync --group dev`
 4. Install Chromium: `uv run playwright install chromium`
-5. Start the API: `uv run uvicorn app.main:app --reload`
+5. Start Savanna: `uv run uvicorn app.main:app --reload`. Keep this terminal running.
+6. Open `http://127.0.0.1:8000` in a web browser. Enter a question, optionally add a public webpage URL, then select **Ask Savanna**. The answer will appear on the page.
 
-The webpage is available at `http://127.0.0.1:8000`; interactive API documentation is at `/docs`.
+The interactive API documentation is at `http://127.0.0.1:8000/docs`. To stop Savanna, press Ctrl+C in the terminal running it. Keep the chosen model server running too.
+
+### LM Studio
+
+1. Install and open [LM Studio](https://lmstudio.ai/), then download a Qwen3-VL model in the **Discover** tab.
+2. Load the model and start the local server from LM Studio's **Developer** tab. The default server address is `http://localhost:1234/v1`.
+3. Copy `.env.example` to `.env`. Set `LM_STUDIO_MODEL` to the model identifier shown by the server if it differs from the example.
+4. Leave LM Studio and its local server running while Savanna is in use.
+
+### Ollama
+
+1. Install [Ollama](https://ollama.com/download) and open the Ollama app. On macOS, the app can keep the Ollama service running in the background.
+2. Download Qwen3-VL once: `ollama pull qwen3-vl:8b`.
+3. Make sure the Ollama service is running. If it is not already running from the app, start it in a separate terminal with `ollama serve` and leave that terminal open. The default API address is `http://localhost:11434/v1`.
+4. Copy `.env.ollama.example` to `.env`.
+5. Leave the Ollama service running while Savanna is in use. Ollama loads the model when Savanna first sends a request.
 
 ## API
 
@@ -41,9 +59,9 @@ curl -X POST http://127.0.0.1:8000/agent/run \
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `LM_STUDIO_BASE_URL` | `http://localhost:1234/v1` | LM Studio OpenAI-compatible API endpoint |
-| `LM_STUDIO_MODEL` | `qwen3-vl-8b-instruct` | Model identifier served by LM Studio |
-| `LM_STUDIO_API_KEY` | `lm-studio` | Local API key placeholder; change if LM Studio authentication is enabled |
+| `LM_STUDIO_BASE_URL` | `http://localhost:1234/v1` | Local OpenAI-compatible endpoint; Ollama uses `http://localhost:11434/v1` |
+| `LM_STUDIO_MODEL` | `qwen3-vl-8b-instruct` | Model identifier; Ollama example uses `qwen3-vl:8b` |
+| `LM_STUDIO_API_KEY` | `lm-studio` | Local API key placeholder; Ollama uses `ollama` |
 | `LLM_REQUEST_TIMEOUT` | `600` | Model request timeout, in seconds |
 | `AGENT_MAX_PAGE_CHARS` | `12000` | Maximum extracted page text |
 | `BROWSER_TIMEOUT_MS` | `20000` | Browser navigation/text timeout |
@@ -54,4 +72,4 @@ Run `uv run pytest`.
 
 ## Safety
 
-Page content is untrusted input. The agent only reads public HTTP(S) pages, blocks local/private/reserved network destinations (including redirects and subresources), and disables JavaScript. Do not expose this API to untrusted networks without adding authentication, rate limits, and stricter URL allowlisting. The agent sends prompts only to the configured local LM Studio endpoint.
+Page content is untrusted input. The agent only reads public HTTP(S) pages, blocks local/private/reserved network destinations (including redirects and subresources), and disables JavaScript. Do not expose this API to untrusted networks without adding authentication, rate limits, and stricter URL allowlisting. The agent sends prompts only to the configured local model endpoint.
