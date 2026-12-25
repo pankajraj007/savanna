@@ -1,6 +1,6 @@
 # Savanna
 
-A local-first browser research agent built with FastAPI, LangGraph, Qwen3-VL-8B-Instruct through LM Studio, and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
+A local-first Qwen-powered browser research agent built with FastAPI, LangGraph, Qwen3-VL-8B-Instruct through LM Studio, and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
 
 ## Requirements
 
