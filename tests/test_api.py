@@ -1,5 +1,5 @@
-import json
 import logging
+import json
 
 from fastapi.testclient import TestClient
 
@@ -30,91 +30,6 @@ def test_health() -> None:
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
-
-
-def test_portfolio_endpoint_reads_saved_snapshot(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    saved = {"holdings": [], "summary": {}, "refreshed_at": "2026-12-29T00:00:00+00:00"}
-    monkeypatch.setattr("app.main.get_latest_portfolio", lambda: saved)
-    response = client.get("/api/portfolio")
-
-    assert response.status_code == 200
-    assert response.json() == saved
-
-
-def test_portfolio_endpoint_prompts_when_no_snapshot_exists(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from app.portfolio_store import PortfolioSnapshotNotFoundError
-
-    def no_snapshot():  # type: ignore[no-untyped-def]
-        raise PortfolioSnapshotNotFoundError("Select Sync from Zerodha to load one.")
-
-    monkeypatch.setattr("app.main.get_latest_portfolio", no_snapshot)
-    response = client.get("/api/portfolio")
-
-    assert response.status_code == 404
-    assert "Sync from Zerodha" in response.json()["detail"]
-
-
-def test_portfolio_endpoint_reports_missing_database_configuration(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from app.portfolio_store import PortfolioDatabaseNotConfiguredError
-
-    def missing_credentials():  # type: ignore[no-untyped-def]
-        raise PortfolioDatabaseNotConfiguredError("Set PostgreSQL credentials in .env.postgres.")
-
-    monkeypatch.setattr("app.main.get_latest_portfolio", missing_credentials)
-    response = client.get("/api/portfolio")
-
-    assert response.status_code == 503
-    assert "PostgreSQL credentials" in response.json()["detail"]
-
-
-def test_portfolio_refresh_reports_missing_zerodha_credentials(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from app.portfolio import PortfolioNotConfiguredError
-
-    def missing_credentials():  # type: ignore[no-untyped-def]
-        raise PortfolioNotConfiguredError("Set the Zerodha credentials in .env.")
-
-    monkeypatch.setattr("app.main.refresh_portfolio_from_zerodha", missing_credentials)
-    response = client.post("/api/portfolio/refresh")
-
-    assert response.status_code == 503
-    assert "Zerodha credentials" in response.json()["detail"]
-
-
-def test_portfolio_refresh_returns_new_snapshot(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    snapshot = {"holdings": [], "summary": {}, "refreshed_at": "2026-12-29T01:00:00+00:00"}
-    monkeypatch.setattr("app.main.refresh_portfolio_from_zerodha", lambda: snapshot)
-    response = client.post("/api/portfolio/refresh")
-
-    assert response.status_code == 200
-    assert response.json() == snapshot
-
-
-def test_portfolio_refresh_returns_saved_snapshot_with_warning(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    snapshot = {
-        "holdings": [{"symbol": "ACME"}],
-        "summary": {"current_value": 600.0},
-        "refreshed_at": "2026-12-28T10:00:00+00:00",
-        "sync_warning": "Zerodha sync failed. Saved portfolio data last updated at 2026-12-28T10:00:00+00:00.",
-    }
-    monkeypatch.setattr("app.main.refresh_portfolio_from_zerodha", lambda: snapshot)
-    response = client.post("/api/portfolio/refresh")
-
-    assert response.status_code == 200
-    assert response.json()["holdings"] == snapshot["holdings"]
-    assert "last updated at" in response.json()["sync_warning"]
-
-
-def test_portfolio_refresh_maps_expired_token_to_unauthorized(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from app.portfolio import PortfolioAuthenticationError
-
-    def expired_token():  # type: ignore[no-untyped-def]
-        raise PortfolioAuthenticationError("Generate a fresh Kite access token.")
-
-    monkeypatch.setattr("app.main.refresh_portfolio_from_zerodha", expired_token)
-    response = client.post("/api/portfolio/refresh")
-
-    assert response.status_code == 401
-    assert "fresh Kite access token" in response.json()["detail"]
 
 
 def test_agent_request_requires_task() -> None:

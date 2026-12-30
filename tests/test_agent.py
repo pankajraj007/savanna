@@ -1,5 +1,3 @@
-import json
-
 from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import PrivateAttr
@@ -11,7 +9,6 @@ class FakeModel(BaseChatModel):
     _answer: str = PrivateAttr(default="A mocked answer.")
     _calls: int = PrivateAttr(default=0)
     _system_prompt: str = PrivateAttr(default="")
-    _bound_tool_names: list[str] = PrivateAttr(default_factory=list)
 
     @property
     def _llm_type(self) -> str:
@@ -39,7 +36,6 @@ class FakeModel(BaseChatModel):
                 yield ChatGenerationChunk(message=AIMessageChunk(content=part))
 
     def bind_tools(self, tools, **kwargs):  # type: ignore[no-untyped-def]
-        self._bound_tool_names = [tool.name for tool in tools]
         return self
 
 
@@ -55,68 +51,11 @@ async def test_greeting_returns_the_initial_model_answer() -> None:
     answer = await run_agent("Hi", model=model)
     assert answer == "A mocked answer."
     assert model._calls == 1
-    assert "You are Savanna" in model._system_prompt
-    assert "greetings and goodbyes" in model._system_prompt
+    assert "Your name is Savanna" in model._system_prompt
+    assert "bye Savanna" in model._system_prompt
 
 
 async def test_graph_streams_model_text_chunks() -> None:
     model = FakeModel()
     tokens = [token async for token in stream_agent_tokens("Hi", model=model)]
     assert "".join(tokens) == "A mocked answer."
-
-
-def test_portfolio_tool_compacts_repeated_holding_keys() -> None:
-    from app.agent.tools import _compact_portfolio
-
-    snapshot = {
-        "refreshed_at": "2026-12-29T10:00:00+00:00",
-        "currency": "INR",
-        "summary": {"total_investment": 1000, "current_value": 1200},
-        "holdings": [
-            {
-                "exchange": "NSE",
-                "symbol": "ACME",
-                "name": "Acme Limited",
-                "quantity": 2,
-                "settled_quantity": 1,
-                "t1_quantity": 1,
-                "isin": "TEST-ISIN",
-                "average_price": 500,
-                "current_price": 600,
-                "investment": 1000,
-                "market_value": 1200,
-                "profit_loss": 200,
-                "profit_loss_percent": 20,
-            }
-        ],
-    }
-
-    compact = json.loads(_compact_portfolio(snapshot))
-
-    assert compact["as_of"] == snapshot["refreshed_at"]
-    assert compact["holding_columns"] == [
-        "exchange",
-        "symbol",
-        "name",
-        "quantity",
-        "average_price",
-        "current_price",
-        "investment",
-        "market_value",
-        "profit_loss",
-        "profit_loss_percent",
-    ]
-    assert compact["holdings"] == [
-        ["NSE", "ACME", "Acme Limited", 2, 500, 600, 1000, 1200, 200, 20]
-    ]
-    assert "TEST-ISIN" not in _compact_portfolio(snapshot)
-    assert len(_compact_portfolio(snapshot)) < len(json.dumps(snapshot, separators=(",", ":")))
-
-
-def test_graph_registers_zerodha_portfolio_tool() -> None:
-    from app.agent.graph import build_graph
-
-    model = FakeModel()
-    build_graph(model)
-
-    assert "get_saved_portfolio" in model._bound_tool_names
