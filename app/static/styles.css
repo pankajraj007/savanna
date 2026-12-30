@@ -263,7 +263,7 @@ h2 { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: -.02
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Savanna's quiet, open grassland workspace. */
+/* TalkToBroker's quiet, open grassland workspace. */
 :root {
   --ink: #293b2e;
   --muted: #73806d;

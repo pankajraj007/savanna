@@ -1,4 +1,4 @@
--- Savanna local analytics and knowledge-graph schema.
+-- TalkToBroker local analytics and knowledge-graph schema.
 -- Safe to apply repeatedly; the Docker init mount runs this only for a new volume.
 
 CREATE TABLE IF NOT EXISTS kg_entities (

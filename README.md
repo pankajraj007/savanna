@@ -1,4 +1,4 @@
-# Savanna
+# TalkToBroker
 
 A local-first Qwen-powered browser research agent built with FastAPI, LangGraph, Qwen3-VL, a local OpenAI-compatible model server (LM Studio or Ollama), and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
 
@@ -13,18 +13,18 @@ A local-first Qwen-powered browser research agent built with FastAPI, LangGraph,
 
 From the project root:
 
-1. Choose and start **one** local model server using the instructions below. Keep the server running while using Savanna.
+1. Choose and start **one** local model server using the instructions below. Keep the server running while using TalkToBroker.
 2. Configure `.env` (it is ignored by Git): use `.env.lmstudio.example` for LM Studio or `.env.ollama.example` for Ollama. Add Zerodha credentials only if you want to sync a portfolio.
 3. Install project dependencies: `uv sync --group dev`
 4. Install Chromium: `uv run playwright install chromium`
-5. Start Savanna: `uv run uvicorn app.main:app --reload`. Keep this terminal running.
-6. Open `http://127.0.0.1:8000` in a web browser. Enter a question, optionally add a public webpage URL, then select **Ask Savanna**. The answer will appear on the page.
+5. Start TalkToBroker: `uv run uvicorn app.main:app --reload`. Keep this terminal running.
+6. Open `http://127.0.0.1:8000` in a web browser. Enter a question, optionally add a public webpage URL, then select **Ask TalkToBroker**. The answer will appear on the page.
 
-The interactive API documentation is at `http://127.0.0.1:8000/docs`. To stop Savanna, press Ctrl+C in the terminal running it. Keep the chosen model server running too.
+The interactive API documentation is at `http://127.0.0.1:8000/docs`. To stop TalkToBroker, press Ctrl+C in the terminal running it. Keep the chosen model server running too.
 
 The portfolio dashboard reads its saved snapshot from PostgreSQL. To use it, configure and start the local database as described in [db/README.md](db/README.md); the app can still serve research questions without a saved portfolio. Select **Sync from Zerodha** only when you want to fetch current holdings and prices; each successful sync appends a historical snapshot. Portfolio answers also read the saved snapshot and never contact Zerodha.
 
-For portfolio syncs, set `ZERODHA_API_KEY` and `ZERODHA_ACCESS_TOKEN` in `.env`. The API secret is needed only to generate an access token. To obtain one, set `ZERODHA_API_KEY` and `ZERODHA_API_SECRET` in `.env`, then run `uv run python app/get_token.py` and follow the prompts. Copy the printed access token into `.env` as `ZERODHA_ACCESS_TOKEN`. Access tokens expire and must be renewed through Zerodha. Savanna reports expired-token errors without logging or displaying credentials.
+For portfolio syncs, set `ZERODHA_API_KEY` and `ZERODHA_ACCESS_TOKEN` in `.env`. The API secret is needed only to generate an access token. To obtain one, set `ZERODHA_API_KEY` and `ZERODHA_API_SECRET` in `.env`, then run `uv run python app/get_token.py` and follow the prompts. Copy the printed access token into `.env` as `ZERODHA_ACCESS_TOKEN`. Access tokens expire and must be renewed through Zerodha. TalkToBroker reports expired-token errors without logging or displaying credentials.
 
 ### PostgreSQL analytics and knowledge graph starter
 
@@ -35,7 +35,7 @@ The schema and local Docker Compose service are documented in [db/README.md](db/
 1. Install and open [LM Studio](https://lmstudio.ai/), then download a Qwen3-VL model in the **Discover** tab.
 2. Load the model and start the local server from LM Studio's **Developer** tab. The default server address is `http://localhost:1234/v1`.
 3. Use the LM Studio values from `.env.lmstudio.example`. Set `LM_STUDIO_MODEL` to the model identifier shown by the server if it differs from the example.
-4. Leave LM Studio and its local server running while Savanna is in use.
+4. Leave LM Studio and its local server running while TalkToBroker is in use.
 
 ### Ollama
 
@@ -43,7 +43,7 @@ The schema and local Docker Compose service are documented in [db/README.md](db/
 2. Download Qwen3-VL once: `ollama pull qwen3-vl:8b`.
 3. Make sure the Ollama service is running. If it is not already running from the app, start it in a separate terminal with `ollama serve` and leave that terminal open. The default API address is `http://localhost:11434/v1`.
 4. Copy `.env.ollama.example` to `.env`.
-5. Leave the Ollama service running while Savanna is in use. Ollama loads the model when Savanna first sends a request.
+5. Leave the Ollama service running while TalkToBroker is in use. Ollama loads the model when TalkToBroker first sends a request.
 
 ## API
 

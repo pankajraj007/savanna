@@ -12,7 +12,7 @@ def test_root_serves_webpage() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "Savanna" in response.text
+    assert "TalkToBroker" in response.text
 
 
 def test_static_stylesheet_is_served() -> None:

@@ -76,7 +76,7 @@ form.addEventListener("submit", async (event) => {
     responseError.hidden = false;
   } finally {
     askButton.disabled = false;
-    buttonLabel.textContent = "Ask Savanna";
+    buttonLabel.textContent = "Ask TalkToBroker";
     responsePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 });
