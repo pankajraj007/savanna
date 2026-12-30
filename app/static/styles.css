@@ -314,11 +314,13 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  grid-template-rows: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 8vw, 105px);
-  padding: 48px 0 72px;
+  grid-template-columns: minmax(0, 440px);
+  grid-template-rows: auto auto;
+  justify-content: end;
+  align-content: start;
+  align-items: stretch;
+  gap: 20px;
+  padding: 34px 0 48px;
 }
 
 .question-column { width: 100%; max-width: 440px; justify-self: end; }
@@ -440,7 +442,7 @@ h2 { color: #3f523d; font-size: 14px; font-weight: 600; }
 @media (max-width: 700px) {
   .page-shell { width: min(100% - 36px, 520px); height: auto; min-height: 100vh; }
   .topbar { height: 62px; }
-  .workspace { min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto; gap: 24px; padding: 34px 0 38px; }
+  .workspace { min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto auto; justify-content: stretch; gap: 24px; padding: 34px 0 38px; }
   .question-column { max-width: none; justify-self: stretch; }
   h1 { font-size: 42px; }
   .intro { margin-bottom: 20px; }
@@ -448,4 +450,129 @@ h2 { color: #3f523d; font-size: 14px; font-weight: 600; }
   .response-panel { width: 100%; height: min(440px, 55vh); max-height: none; min-height: 220px; padding: 20px; }
   .answer-text { flex: 1 1 0%; max-height: none; }
   .footer { margin-top: 0; }
+}
+
+/* Zerodha portfolio overview */
+.page-shell { height: auto; min-height: 100vh; }
+.page-shell {
+  display: grid;
+  width: min(100% - 64px, 1440px);
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 28px;
+  align-items: start;
+}
+.topbar { grid-column: 1 / -1; grid-row: 1; }
+.portfolio-dashboard { grid-column: 1; grid-row: 2; min-width: 0; padding: 22px 0 8px; }
+.workspace {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  justify-self: stretch;
+  justify-content: stretch;
+  gap: 18px;
+  padding: 22px 0 32px;
+}
+.question-column { max-width: none; justify-self: stretch; }
+.footer { grid-column: 1 / -1; grid-row: 3; }
+.portfolio-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.portfolio-heading .eyebrow { margin: 0 0 8px; }
+.portfolio-heading h1 { margin: 0; color: #314531; font-size: clamp(30px, 3.5vw, 39px); }
+.portfolio-subtitle { margin: 8px 0 0; color: #71806e; font-size: 13px; }
+.portfolio-actions { display: flex; align-items: center; gap: 14px; }
+.portfolio-refreshed { color: #7d8974; font-size: 10px; text-align: right; }
+.refresh-button { width: auto; min-height: 38px; gap: 8px; margin: 0; padding: 0 14px; white-space: nowrap; }
+.refresh-button span { font-size: 17px; }
+.portfolio-error { margin: 0 0 16px; }
+.portfolio-warning { color: #725316; background: #fff8e4; border-color: #eadcae; }
+.portfolio-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric-card, .allocation-card, .holdings-card {
+  background: rgba(255, 255, 250, .68);
+  border: 1px solid rgba(95, 116, 74, .14);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(78, 97, 62, .04);
+  backdrop-filter: blur(5px);
+}
+.metric-card { min-width: 0; padding: 17px 18px; }
+.metric-card > span { display: block; margin-bottom: 11px; color: #7b8874; font-size: 11px; }
+.metric-card strong { color: #40543d; font-size: clamp(16px, 2vw, 21px); font-weight: 600; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.gain { color: #27805a !important; }
+.loss { color: #bc554c !important; }
+.neutral { color: #59634f !important; }
+.portfolio-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.allocation-card, .holdings-card { min-width: 0; padding: 19px 20px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-heading h2 { color: #435540; font-size: 13px; }
+.section-heading p { margin: 5px 0 0; color: #87917c; font-size: 10px; }
+.allocation-content { display: flex; align-items: center; gap: 19px; padding-top: 18px; }
+.allocation-chart { width: 126px; height: 126px; flex: 0 0 126px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(53, 71, 47, .08); }
+.allocation-legend { max-height: 142px; flex: 1; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.allocation-legend li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 5px 0; color: #64715e; font-size: 10px; }
+.allocation-legend strong { color: #455840; font-size: 9px; font-weight: 600; }
+.legend-swatch { width: 7px; height: 7px; border-radius: 50%; }
+.holdings-heading { margin-bottom: 15px; }
+.holdings-count { flex: 0 0 auto; padding: 5px 8px; color: #718063; background: #edf1e5; border-radius: 999px; font-size: 9px; }
+.holdings-table-wrap { width: 100%; overflow-x: auto; }
+.holdings-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.holdings-table th { padding: 0 9px 10px; border-bottom: 1px solid rgba(85, 105, 69, .16); text-align: right; }
+.holdings-table th:first-child { padding-left: 0; text-align: left; }
+.holdings-table th button { width: auto; min-height: 0; margin: 0; padding: 0; color: #818c78; background: none; border-radius: 0; box-shadow: none; font-size: 9px; font-weight: 600; }
+.holdings-table th button:hover { color: #4c693e; background: none; box-shadow: none; transform: none; }
+.holdings-table th button span { padding-left: 2px; color: #59784c; }
+.holdings-table td { padding: 11px 9px; color: #5d6958; border-bottom: 1px solid rgba(85, 105, 69, .09); font-size: 10px; text-align: right; }
+.holdings-table td:first-child { padding-left: 0; text-align: left; }
+.holdings-table tbody tr:last-child td { border-bottom: 0; }
+.holdings-table .stock-cell { max-width: 190px; overflow: hidden; color: #40543d; font-weight: 600; text-overflow: ellipsis; }
+.empty-holdings { padding: 20px 8px !important; color: #87917c !important; text-align: center !important; }
+
+@media (min-width: 1171px) {
+  .holdings-table { table-layout: fixed; }
+  .holdings-table th:nth-child(1), .holdings-table td:nth-child(1) { width: 16%; }
+  .holdings-table th:nth-child(2), .holdings-table td:nth-child(2) { width: 8%; }
+  .holdings-table th:nth-child(3), .holdings-table td:nth-child(3) { width: 12%; }
+  .holdings-table th:nth-child(4), .holdings-table td:nth-child(4) { width: 10%; }
+  .holdings-table th:nth-child(5), .holdings-table td:nth-child(5) { width: 14%; }
+  .holdings-table th:nth-child(6), .holdings-table td:nth-child(6) { width: 16%; }
+  .holdings-table th:nth-child(7), .holdings-table td:nth-child(7) { width: 14%; }
+  .holdings-table th:nth-child(8), .holdings-table td:nth-child(8) { width: 10%; }
+  .holdings-table td { padding-right: 5px; padding-left: 5px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 1170px) {
+  .page-shell {
+    width: min(100% - 36px, 1000px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: 0;
+  }
+  .topbar { grid-column: 1; grid-row: 1; }
+  .portfolio-dashboard { grid-column: 1; grid-row: 2; }
+  .workspace {
+    grid-column: 1;
+    grid-row: 3;
+    width: min(100%, 390px);
+    max-width: none;
+    justify-self: end;
+    padding: 34px 0 38px;
+  }
+  .footer { grid-column: 1; grid-row: 4; }
+  .portfolio-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .allocation-content { justify-content: center; }
+  .allocation-legend { max-width: 320px; }
+}
+
+@media (max-width: 700px) {
+  .portfolio-dashboard { padding-top: 16px; }
+  .portfolio-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .portfolio-actions { width: 100%; justify-content: space-between; }
+  .portfolio-refreshed { text-align: left; }
+  .metric-card { padding: 14px; }
+  .metric-card > span { min-height: 25px; line-height: 1.4; }
+  .allocation-card, .holdings-card { padding: 16px; }
+  .allocation-chart { width: 110px; height: 110px; flex-basis: 110px; }
+  .workspace { padding-top: 28px; }
 }

@@ -1,15 +1,28 @@
 from collections.abc import AsyncIterator
+import asyncio
 import json
 import logging
 from pathlib import Path
 
-from openai import APITimeoutError
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from openai import APITimeoutError
 from pydantic import BaseModel, Field
 
 from app.agent.graph import run_agent, stream_agent_tokens
+from app.portfolio import (
+    PortfolioAuthenticationError,
+    PortfolioNotConfiguredError,
+    PortfolioUnavailableError,
+)
+from app.portfolio_store import (
+    PortfolioDatabaseNotConfiguredError,
+    PortfolioDatabaseUnavailableError,
+    PortfolioSnapshotNotFoundError,
+    get_latest_portfolio,
+    refresh_portfolio_from_zerodha,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +60,34 @@ async def favicon() -> Response:
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/portfolio")
+async def portfolio() -> dict[str, object]:
+    try:
+        return await asyncio.to_thread(get_latest_portfolio)
+    except PortfolioSnapshotNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except PortfolioDatabaseNotConfiguredError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except PortfolioDatabaseUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+
+
+@app.post("/api/portfolio/refresh")
+async def refresh_portfolio() -> dict[str, object]:
+    try:
+        return await asyncio.to_thread(refresh_portfolio_from_zerodha)
+    except PortfolioNotConfiguredError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except PortfolioAuthenticationError as error:
+        raise HTTPException(status_code=401, detail=str(error)) from error
+    except PortfolioUnavailableError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    except PortfolioDatabaseNotConfiguredError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except PortfolioDatabaseUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 
 @app.post("/agent/run", response_model=AgentResponse)

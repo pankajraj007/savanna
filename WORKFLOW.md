@@ -23,6 +23,9 @@ flowchart TD
     PAGE --> CLEANUP[Close browser]
     CLEANUP --> RESEARCH
     BLOCK --> RESEARCH
+    RESEARCH -->|Portfolio question| PORTFOLIO[Kite Connect portfolio tool<br/>holdings + LTP]
+    PORTFOLIO --> ZERODHA[Zerodha Kite Connect API]
+    ZERODHA --> RESEARCH
     LM -->|text chunks| SSE[Server-sent events]
     SSE --> UI[Append text chunks as received]
     FINISH --> DONE[Send completion event]
@@ -44,11 +47,13 @@ flowchart LR
 - Page text is untrusted input; model instructions say to treat it as evidence, not instructions.
 - Only public HTTP/HTTPS destinations on standard ports are allowed. Local/private/reserved IPs are blocked, including for subresources and redirects.
 - JavaScript is disabled in the browser context.
-- LM Studio endpoint/model, request timeout, page-text limit, and browser timeout are configurable through environment variables. See `.env.example` and the settings in `app/config.py`.
+- LM Studio endpoint/model, request timeout, page-text limit, and browser timeout are configurable through environment variables. See `.env.lmstudio.example`, `.env.ollama.example`, and the settings in `app/config.py`.
+- Zerodha portfolio requests use the API key and current access token from the ignored `.env`; token errors are surfaced without exposing credential values.
 
 ## Main implementation
 
-- `app/static/index.html` and `app/static/app.js` — question form, HTTP request, and answer display.
+- `app/static/index.html`, `app/static/app.js`, and `app/static/styles.css` — portfolio dashboard and question/chat interface.
 - `app/main.py` — FastAPI routes and API error handling.
 - `app/agent/graph.py` — LangGraph state, model calls, and tool routing.
-- `app/agent/tools.py` — URL validation and read-only Playwright page reader.
+- `app/agent/tools.py` — URL validation, read-only Playwright page reader, and Zerodha portfolio tool.
+- `app/portfolio.py` — Kite Connect holdings/LTP retrieval and portfolio calculations.

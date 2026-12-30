@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#edf4e8" />
-    <meta name="description" content="Ask Savanna a question and get a thoughtful answer." />
-    <title>Savanna — Ask a question</title>
+    <meta name="description" content="Review your Zerodha portfolio and ask Savanna a question." />
+    <title>Savanna — Portfolio and research</title>
     <link rel="icon" href="/favicon.ico" />
-    <link rel="stylesheet" href="/static/styles.css?v=fixed-answer-scroll" />
-    <script src="/static/app.js" defer></script>
+    <link rel="stylesheet" href="/static/styles.css?v=portfolio-update-date" />
+    <script src="/static/app.js?v=portfolio-update-date" defer></script>
   </head>
   <body>
     <main class="page-shell">
@@ -18,6 +18,74 @@
           <span>Savanna</span>
         </a>
       </header>
+
+      <section class="portfolio-dashboard" aria-labelledby="portfolio-title">
+        <div class="portfolio-heading">
+          <div>
+            <p class="eyebrow">YOUR ZERODHA ACCOUNT</p>
+            <h1 id="portfolio-title">Portfolio</h1>
+            <p class="portfolio-subtitle">Your saved portfolio snapshot. Sync from Zerodha when you want updated holdings and prices.</p>
+          </div>
+          <div class="portfolio-actions">
+            <span id="portfolio-refreshed" class="portfolio-refreshed">No saved snapshot</span>
+            <button id="portfolio-refresh" class="refresh-button" type="button" title="Fetch a fresh snapshot from Zerodha and save it to PostgreSQL">
+              <span aria-hidden="true">↻</span> <span id="portfolio-refresh-label">Sync from Zerodha</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="portfolio-error" class="error-message portfolio-error" role="alert" hidden></p>
+
+        <div class="portfolio-metrics" aria-label="Portfolio summary">
+          <article class="metric-card">
+            <span>Total investment</span>
+            <strong id="metric-investment">—</strong>
+          </article>
+          <article class="metric-card">
+            <span>Current portfolio value</span>
+            <strong id="metric-value">—</strong>
+          </article>
+          <article class="metric-card">
+            <span>Total profit / loss</span>
+            <strong id="metric-profit-loss">—</strong>
+          </article>
+          <article class="metric-card">
+            <span>Overall return</span>
+            <strong id="metric-return">—</strong>
+          </article>
+        </div>
+
+        <div class="portfolio-detail-grid">
+          <section class="holdings-card" aria-labelledby="holdings-title">
+            <div class="section-heading holdings-heading">
+              <div>
+                <h2 id="holdings-title">Your holdings</h2>
+                <p>Choose a column heading to sort.</p>
+              </div>
+              <span id="holdings-count" class="holdings-count">—</span>
+            </div>
+            <div class="holdings-table-wrap">
+              <table class="holdings-table">
+                <thead>
+                  <tr>
+                    <th><button data-sort="name" type="button">Stock <span></span></button></th>
+                    <th><button data-sort="quantity" type="button">Qty <span></span></button></th>
+                    <th><button data-sort="average_price" type="button">Avg. price <span></span></button></th>
+                    <th><button data-sort="current_price" type="button">LTP <span></span></button></th>
+                    <th><button data-sort="investment" type="button">Investment <span></span></button></th>
+                    <th><button data-sort="market_value" type="button">Market value <span></span></button></th>
+                    <th><button data-sort="profit_loss" type="button">P/L <span></span></button></th>
+                    <th><button data-sort="profit_loss_percent" type="button">P/L % <span></span></button></th>
+                  </tr>
+                </thead>
+                <tbody id="holdings-body">
+                  <tr><td class="empty-holdings" colspan="8">Loading current holdings…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
 
       <section class="workspace" aria-label="Ask and answer">
         <section class="question-column" aria-labelledby="question-title">
