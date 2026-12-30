@@ -1,6 +1,6 @@
 # TalkToBroker
 
-TalkToBroker combines a Zerodha portfolio dashboard with a local AI research assistant. Review your latest saved holdings and performance, sync updated account data to PostgreSQL on demand, and ask questions about your portfolio or public webpages using a Qwen model running locally through LM Studio or Ollama. Web research is read-only: TalkToBroker reads public page text but cannot log in, interact with forms, or place trades.
+A local-first Qwen-powered browser research agent built with FastAPI, LangGraph, Qwen3-VL, a local OpenAI-compatible model server (LM Studio or Ollama), and Playwright. The browser capability is read-only: it extracts page text and does not click, submit forms, authenticate, transact, or perform destructive actions.
 
 ## Requirements
 
