@@ -158,7 +158,7 @@ def _connection_settings():
     settings = get_settings()
     if settings.postgres_password is None or not settings.postgres_password.get_secret_value():
         raise PortfolioDatabaseNotConfiguredError(
-            "Set POSTGRES_PASSWORD in the local .env.postgres file and restart TalkToBroker."
+            "Set POSTGRES_PASSWORD in the local .env.postgres file and restart Savanna."
         )
     return settings
 

@@ -1,4 +1,4 @@
-# TalkToBroker PostgreSQL starter
+# Savanna PostgreSQL starter
 
 The starter schema currently contains only the tables used by the portfolio dashboard and portfolio snapshot history. It does not store Kite API credentials. News ingestion and broader knowledge-graph tables can be added when those features are implemented.
 
@@ -56,4 +56,4 @@ erDiagram
     INSTRUMENTS ||--o{ HOLDING_SNAPSHOTS : prices
 ```
 
-The dashboard and Qwen portfolio tool read the latest saved PostgreSQL snapshot. They never contact Kite on page load or when answering a portfolio question. The **Sync from Zerodha** button explicitly fetches a new snapshot; each successful sync is appended for historical comparisons. If sync fails and a saved snapshot exists, TalkToBroker returns that snapshot with a warning and its last-updated timestamp. The application reads `POSTGRES_*` values from the project `.env.postgres`, so restart Uvicorn after changing those settings. For exact financial calculations, query the numeric tables/views with SQL and send Qwen only the small result set plus its timestamp.
+The dashboard and Qwen portfolio tool read the latest saved PostgreSQL snapshot. They never contact Kite on page load or when answering a portfolio question. The **Sync from Zerodha** button explicitly fetches a new snapshot; each successful sync is appended for historical comparisons. If sync fails and a saved snapshot exists, Savanna returns that snapshot with a warning and its last-updated timestamp. The application reads `POSTGRES_*` values from the project `.env.postgres`, so restart Uvicorn after changing those settings. For exact financial calculations, query the numeric tables/views with SQL and send Qwen only the small result set plus its timestamp.

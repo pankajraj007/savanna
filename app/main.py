@@ -27,7 +27,7 @@ from app.portfolio_store import (
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="TalkToBroker",
+    title="Savanna",
     description="A local, read-only browser research agent powered by LM Studio and LangGraph.",
     version="0.1.0",
 )

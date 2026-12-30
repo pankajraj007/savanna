@@ -1,14 +1,14 @@
-# TalkToBroker workflow
+# Savanna workflow
 
-TalkToBroker is a local-first question-answering agent. The webpage sends a question and an optional public URL to the FastAPI backend. LangGraph asks the configured Qwen model served by LM Studio for a response. If the model requests page content, the graph reads it with a read-only Playwright tool and returns the extracted text to the model before producing the answer.
+Savanna is a local-first question-answering agent. The webpage sends a question and an optional public URL to the FastAPI backend. LangGraph asks the configured Qwen model served by LM Studio for a response. If the model requests page content, the graph reads it with a read-only Playwright tool and returns the extracted text to the model before producing the answer.
 
 ## Request and agent flow
 
 ```mermaid
 flowchart TD
-    U[User enters a question<br/>and optional URL] --> UI[ TalkToBroker webpage ]
+    U[User enters a question<br/>and optional URL] --> UI[ Savanna webpage ]
     UI -->|POST /agent/stream| API[FastAPI validates request]
-    API --> INIT[stream_agent_tokens adds TalkToBroker system prompt<br/>and user question]
+    API --> INIT[stream_agent_tokens adds Savanna system prompt<br/>and user question]
     INIT --> GRAPH((LangGraph START))
     GRAPH --> RESEARCH[Research node<br/>call model with read_webpage tool]
     RESEARCH --> LM[LM Studio local API<br/>Qwen3-VL model]

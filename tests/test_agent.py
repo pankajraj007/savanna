@@ -55,7 +55,7 @@ async def test_greeting_returns_the_initial_model_answer() -> None:
     answer = await run_agent("Hi", model=model)
     assert answer == "A mocked answer."
     assert model._calls == 1
-    assert "You are TalkToBroker" in model._system_prompt
+    assert "You are Savanna" in model._system_prompt
     assert "greetings and goodbyes" in model._system_prompt
 
 
